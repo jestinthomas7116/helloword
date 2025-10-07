@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Sticky Notes</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  #addNoteBtn {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: #ffeb3b;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  }
+
+  .note {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: #fffa87;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+    border-radius: 6px;
+    padding: 10px;
+    box-sizing: border-box;
+    resize: both;
+    overflow: auto;
+    user-select: none;
+  }
+
+  .note textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+    color: #333;
+  }
+
+  .note .close-btn {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    background: #e74c3c;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    line-height: 18px;
+    padding: 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<button id="addNoteBtn">Add Note</button>
+
+<script>
+  let zIndexCounter = 1;
+
+  function createNote(content = '', x = 100, y = 100) {
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.style.left = x + 'px';
+    note.style.top = y + 'px';
+    note.style.zIndex = zIndexCounter++;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'close-btn';
+    closeBtn.textContent = '×';
+    note.appendChild(closeBtn);
+
+    const textarea = document.createElement('textarea');
+    textarea.value = content;
+    note.appendChild(textarea);
+
+    document.body.appendChild(note);
+
+    // Dragging functionality
+    let offsetX, offsetY;
+    let isDragging = false;
+
+    note.addEventListener('mousedown', (e) => {
+      if (e.target === textarea || e.target === closeBtn) return; // Ignore drag if clicking on textarea or close
+      isDragging = true;
+      offsetX = e.clientX - note.offsetLeft;
+      offsetY = e.clientY - note.offsetTop;
+      note.style.zIndex = zIndexCounter++;
+      e.preventDefault();
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      note.style.left = (e.clientX - offsetX) + 'px';
+      note.style.top = (e.clientY - offsetY) + 'px';
+    });
+
+    // Close button event
+    closeBtn.addEventListener('click', () => {
+      note.remove();
+    });
+  }
+
+  document.getElementById('addNoteBtn').addEventListener('click', () => {
+    createNote();
+  });
+
+  // Create one default note on load
+  createNote('Double-click to edit me!');
+</script>
+
+</body>
+</html>
